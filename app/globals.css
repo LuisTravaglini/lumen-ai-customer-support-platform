@@ -1666,6 +1666,7 @@ textarea:focus-visible {
 }
 
 .donut {
+  position: relative;
   display: grid;
   width: 136px;
   height: 136px;
@@ -1684,6 +1685,12 @@ textarea:focus-visible {
 
 .donut > div {
   position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  pointer-events: none;
   text-align: center;
 }
 
