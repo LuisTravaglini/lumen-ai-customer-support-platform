@@ -24,9 +24,9 @@ Support teams often work across disconnected inboxes, documentation tools, dashb
 
 ## AI behavior
 
-The Copilot endpoint uses the OpenAI Responses API when `OPENAI_API_KEY` is available. It is instructed to protect customer data, avoid unsupported claims, and return agent-ready output.
+The Copilot endpoint uses the OpenAI Responses API when `OPENAI_API_KEY` is available and the selected OpenAI project has active API credit. The interface labels each generated result as **Live** or **Demo** so the behavior is never ambiguous.
 
-Without an API key, the application remains fully explorable and returns safe demo responses. API keys are server-side only and are never exposed to the browser.
+Without usable API access, the application remains fully explorable and returns safe demo responses. API keys are server-side only and are never exposed to the browser.
 
 ## Tech stack
 

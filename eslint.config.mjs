@@ -11,6 +11,10 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "dist/**",
+    "atria-smart-scheduling-platform/**",
+    "luis-travaglini-portfolio/**",
+    "resume/**",
     "next-env.d.ts",
   ]),
 ]);

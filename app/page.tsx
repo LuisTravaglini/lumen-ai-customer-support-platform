@@ -230,6 +230,7 @@ export default function Home() {
   const [generating, setGenerating] = useState(false);
   const [toast, setToast] = useState("");
   const [rightPanel, setRightPanel] = useState(true);
+  const [aiMode, setAiMode] = useState<"unverified" | "live" | "demo">("unverified");
 
   const selected =
     conversations.find((conversation) => conversation.id === selectedId) ??
@@ -270,16 +271,20 @@ export default function Home() {
           draft: reply,
         }),
       });
-      const data = (await response.json()) as { text?: string };
+      const data = (await response.json()) as { text?: string; mode?: "live" | "demo" };
       const text = data.text || demoReplies[action];
+      const mode = data.mode === "live" ? "live" : "demo";
+      setAiMode(mode);
       if (action === "summarize") {
-        showToast("AI summary copied to the internal note");
+        showToast(mode === "live" ? "Live AI summary copied to the internal note" : "Demo summary shown — AI provider unavailable");
       } else {
         setReply(text);
+        showToast(mode === "live" ? "Live AI response ready" : "Demo response shown — AI provider unavailable");
       }
     } catch {
+      setAiMode("demo");
       if (action !== "summarize") setReply(demoReplies[action]);
-      showToast("Using secure demo response");
+      showToast("Demo response shown — AI request could not be completed");
     } finally {
       setGenerating(false);
     }
@@ -375,6 +380,7 @@ export default function Home() {
               <small>99.99% uptime</small>
             </div>
           </div>
+          <p className="prototype-note">Portfolio prototype · sample workspace data. AI results are labelled Live or Demo after each request.</p>
         </div>
 
         <button className="profile-button">
@@ -405,6 +411,7 @@ export default function Home() {
           resolveConversation={resolveConversation}
           rightPanel={rightPanel}
           setRightPanel={setRightPanel}
+          aiMode={aiMode}
         />
       ) : (
         <WorkspaceView
@@ -441,6 +448,7 @@ type InboxProps = {
   resolveConversation: () => void;
   rightPanel: boolean;
   setRightPanel: (value: boolean) => void;
+  aiMode: "unverified" | "live" | "demo";
 };
 
 function InboxView({
@@ -460,6 +468,7 @@ function InboxView({
   resolveConversation,
   rightPanel,
   setRightPanel,
+  aiMode,
 }: InboxProps) {
   return (
     <section className={`inbox-layout ${rightPanel ? "" : "panel-closed"}`}>
@@ -709,12 +718,12 @@ function InboxView({
         </form>
       </section>
 
-      {rightPanel ? <CustomerPanel selected={selected} /> : null}
+      {rightPanel ? <CustomerPanel selected={selected} aiMode={aiMode} /> : null}
     </section>
   );
 }
 
-function CustomerPanel({ selected }: { selected: Conversation }) {
+function CustomerPanel({ selected, aiMode }: { selected: Conversation; aiMode: "unverified" | "live" | "demo" }) {
   return (
     <aside className="customer-panel">
       <header>
@@ -766,7 +775,7 @@ function CustomerPanel({ selected }: { selected: Conversation }) {
       <section className="panel-section">
         <div className="panel-title">
           <strong>AI intelligence</strong>
-          <span className="ai-label">✦ Live</span>
+          <span className={`ai-label ai-${aiMode}`}>✦ {aiMode === "live" ? "Live" : aiMode === "demo" ? "Demo" : "Ready to test"}</span>
         </div>
         <div className="intelligence-card">
           <div>
