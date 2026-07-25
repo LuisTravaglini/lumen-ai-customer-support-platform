@@ -363,13 +363,6 @@ export default function Home() {
             <AppIcon>◎</AppIcon>
             <span>Team</span>
           </button>
-          <button
-            className={activeView === "settings" ? "active" : ""}
-            onClick={() => setActiveView("settings")}
-          >
-            <AppIcon>⚙</AppIcon>
-            <span>Settings</span>
-          </button>
         </nav>
 
         <div className="sidebar-health">
@@ -383,14 +376,13 @@ export default function Home() {
           <p className="prototype-note">Portfolio prototype · sample workspace data. AI results are labelled Live or Demo after each request.</p>
         </div>
 
-        <button className="profile-button">
+        <div className="profile-button">
           <span className="avatar avatar-maya">MS</span>
           <span>
             <strong>Maya Santos</strong>
             <small>Support Lead</small>
           </span>
-          <span className="profile-more">•••</span>
-        </button>
+        </div>
       </aside>
 
       {activeView === "inbox" ? (
@@ -416,7 +408,6 @@ export default function Home() {
       ) : (
         <WorkspaceView
           view={activeView}
-          setView={setActiveView}
           generateAI={generateAI}
         />
       )}
@@ -478,9 +469,6 @@ function InboxView({
             <p className="eyebrow">Customer operations</p>
             <h1>Inbox</h1>
           </div>
-          <button className="icon-button" aria-label="Create conversation">
-            +
-          </button>
         </header>
 
         <label className="search-box">
@@ -505,9 +493,6 @@ function InboxView({
               {item === "All" ? <span>12</span> : null}
             </button>
           ))}
-          <button className="filter-icon" aria-label="More filters">
-            ≡
-          </button>
         </div>
 
         <div className="conversation-scroll">
@@ -590,12 +575,6 @@ function InboxView({
             <span className={`sla-chip ${selected.priority === "Urgent" ? "risk" : ""}`}>
               <i /> SLA · {selected.priority === "Urgent" ? "12m left" : "1h 24m"}
             </span>
-            <button className="icon-button" aria-label="Snooze conversation">
-              ◷
-            </button>
-            <button className="icon-button" aria-label="More actions">
-              •••
-            </button>
             <button className="resolve-button" onClick={resolveConversation}>
               <span>✓</span>
               {selected.status === "Resolved" ? "Resolved" : "Resolve"}
@@ -651,21 +630,11 @@ function InboxView({
                 temporary owner bypass + SAML Audience URI validation.
               </p>
             </div>
-            <button onClick={() => generateAI("summarize")}>Add note</button>
           </div>
         </div>
 
         <form className="composer" onSubmit={sendReply}>
-          <div className="composer-tabs">
-            <button type="button" className="active">
-              Reply
-            </button>
-            <button type="button">Internal note</button>
-            <span className="composer-spacer" />
-            <button type="button" className="recipient">
-              To: {selected.email}⌄
-            </button>
-          </div>
+          <div className="composer-tabs"><span className="composer-context">Reply to {selected.email}</span></div>
           <div className="composer-body">
             {generating ? (
               <div className="generating-state">
@@ -687,20 +656,6 @@ function InboxView({
             )}
           </div>
           <div className="composer-toolbar">
-            <div className="format-tools">
-              <button type="button" aria-label="Attach file">
-                ⌕
-              </button>
-              <button type="button" aria-label="Bold text">
-                <b>B</b>
-              </button>
-              <button type="button" aria-label="Insert link">
-                ∞
-              </button>
-              <button type="button" aria-label="Insert saved reply">
-                ▤
-              </button>
-            </div>
             <button
               type="button"
               className="ai-draft-button"
@@ -728,7 +683,6 @@ function CustomerPanel({ selected, aiMode }: { selected: Conversation; aiMode: "
     <aside className="customer-panel">
       <header>
         <h3>Customer context</h3>
-        <button aria-label="Close details">×</button>
       </header>
       <div className="customer-summary">
         <span className={`avatar avatar-large avatar-${selected.id}`}>
@@ -763,7 +717,6 @@ function CustomerPanel({ selected, aiMode }: { selected: Conversation; aiMode: "
       <section className="panel-section">
         <div className="panel-title">
           <strong>Tags</strong>
-          <button>+</button>
         </div>
         <div className="tag-list">
           {selected.tags.map((tag) => (
@@ -797,7 +750,6 @@ function CustomerPanel({ selected, aiMode }: { selected: Conversation; aiMode: "
       <section className="panel-section">
         <div className="panel-title">
           <strong>Recent activity</strong>
-          <button>View all</button>
         </div>
         <div className="activity-item">
           <span className="activity-icon">↗</span>
@@ -822,11 +774,9 @@ function CustomerPanel({ selected, aiMode }: { selected: Conversation; aiMode: "
 
 function WorkspaceView({
   view,
-  setView,
   generateAI,
 }: {
   view: string;
-  setView: (view: string) => void;
   generateAI: (action: "reply" | "summarize" | "tone") => Promise<void>;
 }) {
   const [ask, setAsk] = useState("");
@@ -886,16 +836,6 @@ function WorkspaceView({
           <h1>{heading.title}</h1>
           <p>{heading.copy}</p>
         </div>
-        <div className="workspace-actions">
-          <button className="secondary-button">Last 30 days⌄</button>
-          <button className="primary-button">
-            {view === "automation"
-              ? "+ New automation"
-              : view === "knowledge"
-                ? "+ New article"
-                : "Export report"}
-          </button>
-        </div>
       </header>
 
       {view === "copilot" ? (
@@ -932,7 +872,7 @@ function WorkspaceView({
           {answer ? (
             <article className="copilot-answer">
               <div className="answer-label">
-                <span>✦</span> Answer grounded in 4 sources
+                <span>✦</span> Sample workspace insight
               </div>
               <p>{answer}</p>
               <div className="answer-sources">
@@ -954,7 +894,6 @@ function WorkspaceView({
       ) : null}
       {view === "knowledge" ? <KnowledgeView /> : null}
       {view === "team" ? <TeamView /> : null}
-      {view === "settings" ? <SettingsView setView={setView} /> : null}
     </section>
   );
 }
@@ -1039,7 +978,6 @@ function AnalyticsView() {
             <h3>Channels</h3>
             <p>Volume distribution</p>
           </div>
-          <button>•••</button>
         </div>
         <div className="donut-wrap">
           <div className="donut">
@@ -1060,7 +998,6 @@ function AnalyticsView() {
             <h3>Team performance</h3>
             <p>Quality and efficiency by teammate</p>
           </div>
-          <button>View all →</button>
         </div>
         <div className="table-head">
           <span>Teammate</span><span>Conversations</span><span>FRT</span><span>CSAT</span>
@@ -1168,7 +1105,6 @@ function KnowledgeView() {
         <div className="health-score"><strong>87</strong><span>/100</span></div>
         <h3>Your knowledge is in great shape</h3>
         <p>12 opportunities could improve AI resolution by an estimated 4.2%.</p>
-        <button>Review opportunities</button>
         <div className="health-breakdown">
           <div><span>Coverage</span><strong>91%</strong></div>
           <div><span>Freshness</span><strong>84%</strong></div>
@@ -1176,10 +1112,7 @@ function KnowledgeView() {
         </div>
       </aside>
       <section className="article-table">
-        <div className="article-toolbar">
-          <label><span>⌕</span><input placeholder="Search 326 articles" /></label>
-          <button>All collections⌄</button>
-        </div>
+        <div className="article-toolbar"><p>326 approved articles across every collection</p></div>
         <div className="article-head">
           <span>Article</span><span>Collection</span><span>Status</span><span>Views</span><span>Helpful</span>
         </div>
@@ -1215,44 +1148,8 @@ function TeamView() {
           <div><h3>{member[1]}</h3><p>{member[2]}</p><span>{member[3]}</span></div>
           <strong>{member[4]}</strong>
           <em className={member[5] === "Busy" ? "busy" : ""}><i />{member[5]}</em>
-          <button>•••</button>
         </article>
       ))}
-    </div>
-  );
-}
-
-function SettingsView({ setView }: { setView: (view: string) => void }) {
-  return (
-    <div className="settings-layout">
-      <aside className="settings-nav">
-        {["General", "Channels", "AI & automation", "SLAs", "Security", "Data & privacy"].map((item, index) => (
-          <button className={index === 2 ? "active" : ""} key={item}>{item}<span>›</span></button>
-        ))}
-      </aside>
-      <section className="settings-content">
-        <div className="settings-section-title">
-          <div><h2>AI & automation</h2><p>Control how Lumen AI supports your team and customers.</p></div>
-          <span className="enterprise-chip">Enterprise controls</span>
-        </div>
-        <div className="setting-card">
-          <div><span className="setting-icon">✦</span><div><strong>Agent Copilot</strong><p>Draft replies, summarize threads and recommend next actions.</p></div></div>
-          <button className="switch on"><i /></button>
-        </div>
-        <div className="setting-card">
-          <div><span className="setting-icon">◎</span><div><strong>Knowledge grounding</strong><p>Only answer using approved workspace content and customer context.</p></div></div>
-          <button className="switch on"><i /></button>
-        </div>
-        <div className="setting-card">
-          <div><span className="setting-icon">⌁</span><div><strong>Human approval</strong><p>Require agent review before AI-generated messages are sent.</p></div></div>
-          <button className="switch on"><i /></button>
-        </div>
-        <div className="security-note">
-          <span>▣</span>
-          <div><strong>Enterprise data controls</strong><p>Customer content is encrypted in transit and at rest. AI responses are logged for audit and quality review.</p></div>
-          <button onClick={() => setView("knowledge")}>View governance →</button>
-        </div>
-      </section>
     </div>
   );
 }
